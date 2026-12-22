@@ -16,5 +16,6 @@ class VehicleBrandRead(BaseModel):
 
     id: uuid.UUID
     name: str
+    logo_url: str | None = None
     created_at: datetime
     updated_at: datetime

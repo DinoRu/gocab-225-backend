@@ -1,0 +1,62 @@
+name: 🐛 Rapport de bug
+description: Signaler un comportement incorrect de l'API
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre le temps de signaler ce problème.
+        ⚠️ Ne publie aucune donnée sensible (token, mot de passe, données clients réelles).
+  - type: input
+    id: endpoint
+    attributes:
+      label: Endpoint concerné
+      placeholder: "POST /api/v1/sales/orders"
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Rôle de l'utilisateur
+      options:
+        - admin
+        - magazinier
+        - centre
+        - non authentifié
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description du problème
+      description: Que s'est-il passé ?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Étapes pour reproduire
+      placeholder: |
+        1. Créer une commande avec…
+        2. Appeler…
+        3. Constater…
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportement attendu
+    validations:
+      required: true
+  - type: textarea
+    id: response
+    attributes:
+      label: Requête et réponse
+      description: Corps de la requête, code HTTP et corps de la réponse.
+      render: json
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit
+      placeholder: "6b327b5"

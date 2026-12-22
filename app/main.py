@@ -1,3 +1,6 @@
+import asyncio
+from contextlib import asynccontextmanager, suppress
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -8,8 +11,24 @@ from app.core.exceptions import register_exception_handlers
 from app.api.router.router import api_router
 
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # Échéances automatiques des commandes (paiement non reçu, retrait non effectué).
+    from app.services.pickup_flow import sweeper_loop
+    task = asyncio.create_task(sweeper_loop())
+    yield
+    task.cancel()
+    with suppress(asyncio.CancelledError):
+        await task
+
+
 def create_app() -> FastAPI:
+    # Notifications push de l'application mobile (envoyées après le commit des transactions).
+    from app.services import push
+    push.install()
+
     app = FastAPI(
+        lifespan=lifespan,
         title=settings.PROJECT_NAME,
         openapi_url=f"{settings.API_V1_PREFIX}/openapi.json",
         docs_url="/docs",

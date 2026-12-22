@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🔒 Signaler une vulnérabilité
+    url: https://github.com/DinoRu/gocab-225-backend/security/advisories/new
+    about: Les failles de sécurité se signalent en privé, jamais dans une issue publique.
+  - name: 📖 Guide de contribution
+    url: https://github.com/DinoRu/gocab-225-backend/blob/main/CONTRIBUTING.md
+    about: Lis le guide avant d'ouvrir une issue ou une pull request.

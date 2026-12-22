@@ -12,6 +12,8 @@ class SalesClientCreate(BaseModel):
     contact_name: str | None = None
     phone: str | None = None
     email: str | None = None
+    ncc: str | None = None
+    address: str | None = None
     notes: str | None = None
 
 
@@ -20,6 +22,8 @@ class SalesClientUpdate(BaseModel):
     contact_name: str | None = None
     phone: str | None = None
     email: str | None = None
+    ncc: str | None = None
+    address: str | None = None
     notes: str | None = None
 
 
@@ -30,6 +34,8 @@ class SalesClientRead(BaseModel):
     contact_name: str | None
     phone: str | None
     email: str | None
+    ncc: str | None
+    address: str | None
     notes: str | None
     created_at: datetime
 
@@ -268,6 +274,10 @@ class SalesProformaRead(BaseModel):
     proforma_number: str
     client_id: uuid.UUID
     client_name: str
+    client_ncc: str | None = None          # ← ajoute
+    client_address: str | None = None      # ← ajoute
+    client_phone: str | None = None        # ← ajoute
+    client_email: str | None = None  
     proforma_date: date
     status: Literal["en_cours", "convertie"]
     vat_applicable: bool

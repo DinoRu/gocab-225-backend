@@ -19,6 +19,10 @@ class VehicleModelRead(BaseModel):
     id: uuid.UUID
     brand_id: uuid.UUID
     name: str
+    photo_url: str | None = None
+    thumbnail_url: str | None = None
+    photo_credit: str | None = None
+    photo_source_url: str | None = None
     created_at: datetime
     updated_at: datetime
 

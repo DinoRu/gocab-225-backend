@@ -42,6 +42,10 @@ def _serialize(dn: SalesDeliveryNote) -> dict:
         "sale_number": dn.order.sale_number,
         "client_id": dn.client_id,
         "client_name": dn.client.name,
+        "client_ncc": dn.client.ncc,          # ← ajoute
+        "client_address": dn.client.address,  # ← ajoute
+        "client_phone": dn.client.phone,      # ← ajoute (déjà en base)
+        "client_email": dn.client.email, 
         "delivery_date": dn.delivery_date,
         "notes": dn.notes,
         "items": items,

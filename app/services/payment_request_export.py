@@ -8,7 +8,7 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.worksheet import Worksheet
 
-# --- Charte GOCAB ---
+# --- Charte Kickas ---
 _NAVY = "1F3A5F"
 _ORANGE = "F97316"
 _WHITE = "FFFFFF"
@@ -70,7 +70,7 @@ def _build_detail(ws: Worksheet, rows: list[dict], *, title: str) -> None:
 
     ws.merge_cells(f"A1:{last}1")
     c = ws["A1"]
-    c.value = f"GOCAB 225 — {title}"
+    c.value = f"Kickas — {title}"
     c.font = Font(size=14, bold=True, color=_NAVY)
     c.alignment = Alignment(horizontal="left", vertical="center")
 
@@ -168,7 +168,7 @@ def _build_dashboard(ws: Worksheet, rows: list[dict], *, title: str) -> None:
     # Titre
     ws.merge_cells("B1:D1")
     t = ws["B1"]
-    t.value = f"GOCAB 225 — {title}"
+    t.value = f"Kickas — {title}"
     t.font = Font(size=15, bold=True, color=_NAVY)
     ws["B2"] = f"Récapitulatif généré le {date.today():%d/%m/%Y}"
     ws["B2"].font = Font(italic=True, color="666666")

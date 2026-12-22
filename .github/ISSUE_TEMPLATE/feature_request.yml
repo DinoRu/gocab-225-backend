@@ -1,0 +1,38 @@
+name: 💡 Demande de fonctionnalité
+description: Proposer une nouvelle fonctionnalité ou une amélioration
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module concerné
+      options:
+        - Catalogue (pièces, marques, modèles)
+        - Bons de commande / fournisseurs
+        - Approvisionnement / demandes des centres
+        - Inventaire
+        - Paiements fournisseurs
+        - Ventes (clients, proformas, commandes, factures)
+        - Tarifs
+        - Statistiques / tableaux de bord
+        - Utilisateurs / authentification
+        - Autre
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Besoin métier
+      description: Quel problème cette fonctionnalité résout-elle ? Pour quel rôle ?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Solution proposée
+      description: Comportement souhaité, endpoints envisagés…
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives envisagées

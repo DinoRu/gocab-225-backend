@@ -31,7 +31,7 @@ def build_supply_requests_workbook(rows: list[dict], *, status_filter=None) -> B
         title += f" — {_STATUS_FR.get(status_filter, status_filter)}"
 
     ws.merge_cells("A1:F1")
-    ws["A1"] = f"GOCAB 225 — {title}"
+    ws["A1"] = f"Kickas — {title}"
     ws["A1"].font = Font(size=14, bold=True, color=_NAVY)
     ws["A3"] = f"Généré le : {date.today():%d/%m/%Y}"
     ws["A3"].font = Font(italic=True, color="666666")

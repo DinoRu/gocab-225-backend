@@ -5,11 +5,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.exceptions import AppException
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+
+from app.core.db import constraint_name
+from app.core.exceptions import ConflictError
 from app.core.security import (
-    create_access_token, verify_password,
+    create_access_token, verify_password, hash_password,
     generate_refresh_token, hash_refresh_token,
 )
 from app.models.refresh_token import RefreshToken
+from app.models.sales import SalesClient
 from app.models.user import User
 from app.repositories.user import UserRepository
 from app.repositories.refresh_token import RefreshTokenRepository
@@ -86,3 +92,39 @@ class AuthService:
 
     async def get_user(self, user_id: UUID) -> User | None:
         return await self.users.get_by_id(user_id)
+    async def register_client(
+        self, *, name: str, phone: str, email: str | None, username: str, password: str,
+    ) -> tuple[str, str]:
+        """Crée la fiche client (module ventes) + le compte « client », actif immédiatement,
+        et ouvre la session."""
+        username = username.strip()
+        if await self.users.get_by_username(username) is not None:
+            raise ConflictError(f"L'identifiant « {username} » est déjà pris.")
+        name = " ".join(name.split())
+        # Le nom des fiches client est unique : on distingue les homonymes par l'identifiant.
+        if await self.session.scalar(select(SalesClient.id).where(SalesClient.name == name)):
+            name = f"{name} ({username})"
+        client = SalesClient(
+            name=name, contact_name=name, phone=phone.strip(),
+            email=(email or "").strip() or None, notes="Inscription en ligne (boutique).",
+        )
+        self.session.add(client)
+        await self.session.flush()
+        user = User(
+            username=username, full_name=" ".join(name.split()), password_hash=hash_password(password),
+            role="client", client_id=client.id, is_active=True,
+        )
+        self.session.add(user)
+        try:
+            await self.session.flush()
+        except IntegrityError as exc:
+            await self.session.rollback()
+            if constraint_name(exc) in {"uq_users_username", "ix_users_username"}:
+                raise ConflictError(f"L'identifiant « {username} » est déjà pris.") from exc
+            if constraint_name(exc) == "uq_sales_clients_name":
+                raise ConflictError("Ce nom de client existe déjà, précisez-le.") from exc
+            raise
+        access = create_access_token(user_id=user.id, role=user.role)
+        refresh = await self._issue_refresh(user.id)
+        await self.session.commit()
+        return access, refresh

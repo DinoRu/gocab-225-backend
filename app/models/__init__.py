@@ -18,9 +18,41 @@ from app.models.refresh_token import RefreshToken
 from app.models.supply_consumption import SupplyLineConsumption
 from app.models.sales import SalesClient, SalesProduct, SalesOrder, SalesOrderItem, SalesPayment, SalesPaymentAllocation, SalesProforma, SalesProformaItem, SalesDeliveryNote, SalesDeliveryItem, SalesInvoice, SalesInvoiceItem
 from app.models.center_request import CenterRequest, CenterRequestItem
+from app.models.catalogue import CatalogueItem, CatalogueFitment, CatalogueCrossReference, CataloguePhoto
+from app.models.shop import CartItem, CatalogueOrder, CatalogueOrderItem, OrderPayment, OrderReview, ProductReview
+from app.models.pickup_point import PickupPoint
+from app.models.client_account import ClientVehicle, ClientVehiclePhoto, ClientAddress
+from app.models.messaging import Conversation, ConversationMessage, MessageReport, MessageUserFlag
+from app.models.device import DeviceToken
+from app.models.notification import Notification
+from app.models.phone_otp import PhoneOtp
+from app.models.sales import ProDocument
+from app.models.shop import OrderReturn, OrderReturnLine
 from app.models.tariff import TariffSupplier, TariffArticle, TariffPrice, TariffBrand, TariffModel
 
 __all__ = [
+    "Notification",
+    "PhoneOtp",
+    "CatalogueItem",
+    "CatalogueFitment",
+    "CatalogueCrossReference",
+    "CataloguePhoto",
+    "CartItem",
+    "CatalogueOrder",
+    "CatalogueOrderItem",
+    "OrderPayment",
+    "OrderReview",
+    "ProductReview",
+    "PickupPoint",
+    "Conversation",
+    "ClientVehicle",
+    "ClientVehiclePhoto",
+    "ClientAddress",
+    "ConversationMessage",
+    "MessageReport",
+    "MessageUserFlag",
+    "DeviceToken",
+    "ProDocument",
     "Base",
     "part_vehicle_models",
     "VehicleBrand",
@@ -62,3 +94,7 @@ __all__ = [
     "TariffModel",
 ]
 
+from app.models.vin import VinObservation, VinPattern
+from app.models.search_synonym import SearchSynonym
+from app.models.shop_status import ShopStatus, ShopStatusEvent
+from app.models.shop_video import ShopVideo, ShopVideoEvent

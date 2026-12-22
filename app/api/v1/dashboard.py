@@ -4,6 +4,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 
+from app.api.auth_deps import AnyUser
 from app.api.deps import SessionDep
 from app.schemas.dashboard import DashboardResponse
 from app.services.dashboard import DashboardService, Period
@@ -21,6 +22,7 @@ ServiceDep = Annotated[DashboardService, Depends(get_service)]
 @router.get("", response_model=DashboardResponse)
 async def get_dashboard(
     service: ServiceDep,
+    _user: AnyUser,
     period: Annotated[Period | None, Query()] = None,
     start_date: Annotated[date | None, Query()] = None,
     end_date: Annotated[date | None, Query()] = None,

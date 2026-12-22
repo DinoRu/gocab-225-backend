@@ -28,7 +28,7 @@ def build_inventory_workbook(count: dict) -> BytesIO:
     last = get_column_letter(len(_HEADERS))
     ws.merge_cells(f"A1:{last}1")
     c = ws["A1"]
-    c.value = f"GOCAB 225 — Comptage {count['count_number']}"
+    c.value = f"Kickas — Comptage {count['count_number']}"
     c.font = Font(size=14, bold=True, color=_NAVY)
 
     ws["A2"] = f"Date du comptage : {_fmt(count['count_date'])}"
