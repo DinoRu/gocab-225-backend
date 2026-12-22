@@ -12,3 +12,12 @@ part_vehicle_models = Table(
            ForeignKey("vehicle_models.id", ondelete="RESTRICT"), primary_key=True),
     Column("created_at", DateTime, server_default=func.now(), nullable=False),
 )
+
+tariff_article_models = Table(
+    "tariff_article_models",
+    Base.metadata,
+    Column("article_id", PGUUID(as_uuid=True),
+           ForeignKey("tariff_articles.id", ondelete="CASCADE"), primary_key=True),
+    Column("model_id", PGUUID(as_uuid=True),
+           ForeignKey("tariff_models.id", ondelete="RESTRICT"), primary_key=True, index=True),
+)

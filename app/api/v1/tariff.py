@@ -16,6 +16,7 @@ from app.schemas.tariff import (
 )
 from app.services.tariff import (
     TariffBrandService, TariffModelService, TariffSupplierService, TariffArticleService, TariffPriceService,
+    article_read,
 )
 from app.services.tariff_export import build_tariff_comparison_workbook
 
@@ -74,26 +75,15 @@ async def next_article_reference(session: SessionDep):
 
 @router.post("/articles", response_model=TariffArticleRead, status_code=status.HTTP_201_CREATED)
 async def create_article(payload: TariffArticleCreate, session: SessionDep):
-    a = await TariffArticleService(session).create(payload)
-    return {
-        "id": a.id, "reference": a.reference, "designation": a.designation,
-        "model_id": a.model_id, "brand_name": a.model.brand.name, "model_name": a.model.name,
-        "notes": a.notes, "supplier_count": 0, "best_price": None, "created_at": a.created_at,
-    }
+    return article_read(await TariffArticleService(session).create(payload), {})
 
 
 @router.patch("/articles/{article_id}", response_model=TariffArticleRead)
 async def update_article(article_id: UUID, payload: TariffArticleUpdate, session: SessionDep):
     svc = TariffArticleService(session)
     a = await svc.update(article_id, payload)
-    last = await svc._last_prices_for_article(a.id)
-    prices = [p for (p, _d) in last.values()]
-    return {
-        "id": a.id, "reference": a.reference, "designation": a.designation,
-        "model_id": a.model_id, "brand_name": a.model.brand.name, "model_name": a.model.name,
-        "notes": a.notes, "supplier_count": len(last),
-        "best_price": min(prices) if prices else None, "created_at": a.created_at,
-    }
+    return article_read(a, await svc._last_prices_for_article(a.id))
+
 
 @router.delete("/articles/{article_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_article(article_id: UUID, session: SessionDep):
