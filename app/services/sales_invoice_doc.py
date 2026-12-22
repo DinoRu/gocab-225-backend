@@ -42,7 +42,8 @@ def build_invoice_pdf(inv: dict) -> BytesIO:
     header = [
         [Paragraph(f"<b>N° Facture :</b> {inv['invoice_number']}", styles["Normal"]),
          Paragraph(f"<b>Date :</b> {inv['invoice_date']}", styles["Normal"])],
-        [Paragraph(f"<b>Client :</b> {inv['client_name']}", styles["Normal"]), ""],
+        [Paragraph(f"<b>Client :</b> {inv['client_name']}", styles["Normal"]),
+         Paragraph(f"<b>Commande :</b> {inv['order_number']}", styles["Normal"]) if inv.get("order_number") else ""],
     ]
     ht_tbl = Table(header, colWidths=[95 * mm, 75 * mm])
     ht_tbl.setStyle(TableStyle([("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
@@ -51,7 +52,12 @@ def build_invoice_pdf(inv: dict) -> BytesIO:
 
     data = [["Désignation", "Qté", "Prix unitaire", "Total"]]
     for it in inv["items"]:
-        data.append([it["designation"], str(it["quantity"]), _fcfa(it["sale_price"]), _fcfa(it["line_total"])])
+        price = _fcfa(it["sale_price"])
+        if it.get("list_price"):  # remise négociée : prix catalogue barré
+            price = Paragraph(f'<strike>{_fcfa(it["list_price"])}</strike><br/>{price}', ParagraphStyle(
+                "p", parent=styles["Normal"], fontSize=9, alignment=2, leading=11))
+        data.append([Paragraph(it["designation"], ParagraphStyle("d", parent=styles["Normal"], fontSize=9)),
+                     str(it["quantity"]), price, _fcfa(it["line_total"])])
 
     table = Table(data, colWidths=[85 * mm, 20 * mm, 35 * mm, 35 * mm])
     table.setStyle(TableStyle([
@@ -77,12 +83,18 @@ def build_invoice_pdf(inv: dict) -> BytesIO:
         ]
     else:
         totals = [["", "TOTAL", _fcfa(inv["total_ht"])]]
+    total_row = len(totals) - 1
+    if inv.get("discount") and Decimal(str(inv["discount"])) > 0:
+        # Remise négociée (facture boutique) : rappel sous le total, déjà déduite des prix.
+        label = "Dont remise accordée (TTC)" if inv["vat_applicable"] else "Dont remise accordée"
+        totals.append(["", label, "- " + _fcfa(inv["discount"])])
     tt = Table(totals, colWidths=[95 * mm, 45 * mm, 35 * mm])
     tt.setStyle(TableStyle([
         ("FONTSIZE", (0, 0), (-1, -1), 9),
         ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
-        ("FONTNAME", (1, -1), (-1, -1), "Helvetica-Bold"),
-        ("LINEABOVE", (1, -1), (-1, -1), 1, colors.HexColor("#1e3a8a")),
+        ("FONTNAME", (1, total_row), (-1, total_row), "Helvetica-Bold"),
+        ("LINEABOVE", (1, total_row), (-1, total_row), 1, colors.HexColor("#1e3a8a")),
+        ("TEXTCOLOR", (1, total_row + 1), (-1, -1), colors.HexColor("#1e7d4f")),
         ("TOPPADDING", (0, 0), (-1, -1), 4),
         ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#eff4ff")]),
     ]))

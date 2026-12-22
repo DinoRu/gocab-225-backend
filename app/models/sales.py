@@ -20,7 +20,24 @@ class SalesClient(Base, UUIDMixin, TimestampMixin):
     contact_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     phone: Mapped[str | None] = mapped_column(String(50), nullable=True)
     email: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    ncc: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    address: Mapped[str | None] = mapped_column(String(255), nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Compte pro (garage, flotte…) : demandé par le client, validé par le vendeur → prix pro.
+    pro_status: Mapped[str] = mapped_column(String(20), nullable=False, server_default="none")
+    pro_type: Mapped[str | None] = mapped_column(String(20))
+    pro_company: Mapped[str | None] = mapped_column(String(160))
+    pro_rccm: Mapped[str | None] = mapped_column(String(60))
+    pro_city: Mapped[str | None] = mapped_column(String(80))
+    pro_fleet_size: Mapped[int | None] = mapped_column(Integer)
+    pro_message: Mapped[str | None] = mapped_column(Text)
+    pro_admin_note: Mapped[str | None] = mapped_column(String(300))
+    pro_requested_at: Mapped[datetime | None] = mapped_column()
+    pro_reviewed_at: Mapped[datetime | None] = mapped_column()
+    # Vérification : emplacement du local (repère + position GPS) ; justificatifs dans ProDocument.
+    pro_address: Mapped[str | None] = mapped_column(String(300))
+    pro_latitude: Mapped[Decimal | None] = mapped_column(Numeric(9, 6))
+    pro_longitude: Mapped[Decimal | None] = mapped_column(Numeric(9, 6))
 
 
 class SalesProduct(Base, UUIDMixin, TimestampMixin):
@@ -267,3 +284,22 @@ class SalesInvoiceItem(Base, UUIDMixin):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now(), nullable=False)
 
     invoice: Mapped["SalesInvoice"] = relationship(back_populates="items")
+
+
+class ProDocument(Base, UUIDMixin):
+    """Justificatif d'une demande de compte pro : pièce d'identité du gérant (recto / verso)
+    ou photo du local / de la flotte. Fichiers PRIVÉS : servis uniquement par l'API au client
+    concerné et à l'admin, jamais par une URL publique."""
+    __tablename__ = "pro_documents"
+    __table_args__ = (
+        CheckConstraint("kind IN ('id_card', 'premises')", name="ck_pro_documents_kind"),
+    )
+
+    client_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("sales_clients.id", ondelete="CASCADE"), nullable=False, index=True,
+    )
+    kind: Mapped[str] = mapped_column(String(20), nullable=False)
+    storage_key: Mapped[str] = mapped_column(String(255), nullable=False)
+    content_type: Mapped[str] = mapped_column(String(50), nullable=False)
+    size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now(), nullable=False)

@@ -18,6 +18,19 @@ services:
       timeout: 5s
       retries: 10
 
+  # Stockage S3 local (SeaweedFS) pour les photos du catalogue — remplace AWS S3 / R2 en dev.
+  # Clés de dev dans docker/seaweedfs/s3.json. Bucket privé : accès via URL signées.
+  s3:
+    image: chrislusf/seaweedfs:4.56
+    container_name: parts_orders_s3
+    restart: unless-stopped
+    command: ["server", "-dir=/data", "-s3", "-s3.config=/etc/seaweedfs/s3.json"]
+    ports:
+      - "8333:8333"
+    volumes:
+      - s3data:/data
+      - ./docker/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+
   # # Applique les migrations une fois, puis s'arrête. L'API en dépend.
   # migrate:
   #   build: .
@@ -37,6 +50,13 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-parts_orders}
       DEBUG: "true"
+      # Photos du catalogue → S3 local (surchargeable via .env pour un vrai bucket)
+      S3_BUCKET: ${S3_BUCKET:-catalogue-photos}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-http://s3:8333}
+      S3_PUBLIC_ENDPOINT_URL: ${S3_PUBLIC_ENDPOINT_URL:-http://localhost:8333}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-gocab-dev-access}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-gocab-dev-secret-change-me}
     ports:
       - "8000:8000"
     volumes:
@@ -46,6 +66,8 @@ services:
       #   condition: service_completed_successfully   # attend la FIN des migrations
       db:
         condition: service_healthy
+      s3:
+        condition: service_started
 
   # Tests dans un conteneur, contre la base parts_orders_test.
   # Profil "test" : ne démarre que sur demande.
@@ -63,3 +85,4 @@ services:
 
 volumes:
   pgdata:
+  s3data:

@@ -207,6 +207,40 @@ class TariffArticleService:
         }
 
 
+    async def comparison(self) -> dict:
+        """Tous les articles avec le dernier prix de chaque fournisseur (fichier de comparaison).
+        Fournisseurs : ceux qui ont au moins un prix, par ordre alphabétique."""
+        articles = (await self.session.scalars(
+            select(TariffArticle)
+            .options(selectinload(TariffArticle.model).selectinload(TariffModel.brand))
+            .order_by(TariffArticle.designation, TariffArticle.reference)
+        )).all()
+        # une seule requête pour tous les articles, au lieu d'une par article
+        rows = (await self.session.execute(
+            select(TariffPrice.article_id, TariffPrice.supplier_id, TariffSupplier.name,
+                   TariffPrice.price, TariffPrice.effective_date, TariffPrice.notes)
+            .join(TariffSupplier, TariffSupplier.id == TariffPrice.supplier_id)
+            .distinct(TariffPrice.article_id, TariffPrice.supplier_id)
+            .order_by(TariffPrice.article_id, TariffPrice.supplier_id,
+                      TariffPrice.effective_date.desc(), TariffPrice.created_at.desc())
+        )).all()
+        names: dict[UUID, str] = {}
+        prices: dict[UUID, dict[UUID, dict]] = {}
+        for r in rows:
+            names[r.supplier_id] = r.name
+            prices.setdefault(r.article_id, {})[r.supplier_id] = {
+                "price": r.price, "date": r.effective_date, "notes": r.notes,
+            }
+        return {
+            "suppliers": [{"id": i, "name": n} for i, n in sorted(names.items(), key=lambda x: x[1].lower())],
+            "articles": [
+                {"reference": a.reference, "designation": a.designation,
+                 "vehicle": f"{a.model.brand.name} {a.model.name}", "prices": prices.get(a.id, {})}
+                for a in articles
+            ],
+        }
+
+
 # ======================= PRIX =======================
 class TariffPriceService:
     def __init__(self, session: AsyncSession) -> None:

@@ -8,6 +8,7 @@ from app.core.db import constraint_name
 from app.core.exceptions import BusinessRuleError, ConflictError, NotFoundError
 from app.core.pagination import paginate
 from app.core.security import hash_password
+from app.models.sales import SalesClient
 from app.models.user import User
 from app.repositories.user import UserRepository
 from app.schemas.user import UserCreate, UserUpdate
@@ -39,12 +40,18 @@ class UserService:
         items, total = await paginate(self.session, stmt, page=page, limit=limit)
         return items, total
 
+    async def _check_client(self, client_id: UUID | None) -> None:
+        if client_id is not None and await self.session.get(SalesClient, client_id) is None:
+            raise NotFoundError(f"Client {client_id} introuvable.")
+
     async def create(self, data: UserCreate) -> User:
+        await self._check_client(data.client_id)
         user = User(
             username=data.username.strip(),
             full_name=data.full_name,
             password_hash=hash_password(data.password),
             role=data.role,
+            client_id=data.client_id if data.role == "client" else None,
             is_active=True,
         )
         self.session.add(user)
@@ -65,7 +72,7 @@ class UserService:
         # (sinon risque de se retrouver sans aucun admin).
         if (
             user.id == acting_admin_id
-            and fields.get("role") == "magazinier"
+            and fields.get("role") not in (None, "admin")
             and user.role == "admin"
         ):
             raise BusinessRuleError("Vous ne pouvez pas retirer votre propre rôle admin.")
@@ -74,6 +81,13 @@ class UserService:
         if fields.get("role") is not None:
             await self._guard_last_admin(user, new_role=fields["role"])
             user.role = fields["role"]
+        if "client_id" in fields:
+            await self._check_client(fields["client_id"])
+            user.client_id = fields["client_id"]
+        if user.role == "client" and user.client_id is None:
+            raise BusinessRuleError("Un compte client doit être rattaché à une fiche client (client_id).")
+        if user.role != "client":
+            user.client_id = None
         await self.session.commit()
         await self.session.refresh(user)
         return user

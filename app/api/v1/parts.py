@@ -44,7 +44,7 @@ async def create_part(payload: PartCreate, service: ServiceDep, _user: AnyUser):
 
 
 @router.get("/next-reference")
-async def next_part_reference(session: SessionDep):
+async def next_part_reference(session: SessionDep, _user: AnyUser):
     ref = await PartService(session).next_reference()
     return {"reference": ref}
 

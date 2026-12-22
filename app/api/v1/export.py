@@ -4,6 +4,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Response
 
+from app.api.auth_deps import AnyUser
 from app.api.deps import SessionDep
 from app.services.export import ExportService
 
@@ -22,6 +23,7 @@ ServiceDep = Annotated[ExportService, Depends(get_service)]
 @router.get("/parts-orders")
 async def export_parts_orders(
     service: ServiceDep,
+    _user: AnyUser,
     start_date: Annotated[date | None, Query()] = None,
     end_date: Annotated[date | None, Query()] = None,
     part_id: Annotated[UUID | None, Query()] = None,

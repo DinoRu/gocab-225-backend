@@ -38,7 +38,7 @@ def build_bc_workbook(pr: dict) -> BytesIO:
     last = get_column_letter(ncol)
 
     ws.merge_cells(f"A1:{last}1")
-    ws["A1"] = "GOCAB 225 — Bon de commande"
+    ws["A1"] = "Kickas — Bon de commande"
     ws["A1"].font = Font(size=15, bold=True, color=_NAVY)
 
     ws["A2"] = f"N° {pr['bc_number']}"
@@ -128,7 +128,7 @@ def build_bc_pdf(pr: dict) -> BytesIO:
     with_price = _has_prices(pr)
     flow = []
 
-    flow.append(Paragraph("GOCAB 225", title_style))
+    flow.append(Paragraph("Kickas", title_style))
     flow.append(Paragraph("Bon de commande", ParagraphStyle("bc", parent=styles["Heading2"], textColor=orange)))
     flow.append(Spacer(1, 6 * mm))
 
