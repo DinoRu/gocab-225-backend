@@ -1,7 +1,8 @@
+from datetime import date
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.api.deps import SessionDep
 from app.api.auth_deps import require_role
@@ -16,6 +17,9 @@ from app.schemas.tariff import (
 from app.services.tariff import (
     TariffBrandService, TariffModelService, TariffSupplierService, TariffArticleService, TariffPriceService,
 )
+from app.services.tariff_export import build_tariff_comparison_workbook
+
+_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 router = APIRouter(
     prefix="/tariffs",
@@ -99,6 +103,16 @@ async def delete_article(article_id: UUID, session: SessionDep):
 @router.get("/articles/{article_id}/prices", response_model=ArticlePricesView)
 async def article_prices(article_id: UUID, session: SessionDep):
     return await TariffArticleService(session).article_prices_view(article_id)
+
+
+# ---------- Comparaison de tous les articles (Excel) ----------
+@router.get("/comparison/export")
+async def export_comparison(session: SessionDep):
+    buffer = build_tariff_comparison_workbook(await TariffArticleService(session).comparison())
+    return Response(
+        content=buffer.getvalue(), media_type=_XLSX,
+        headers={"Content-Disposition": f'attachment; filename="comparaison_tarifs_{date.today():%Y-%m-%d}.xlsx"'},
+    )
 
 
 # ---------- Prix ----------
