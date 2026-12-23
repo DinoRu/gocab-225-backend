@@ -56,7 +56,7 @@ Ce dépôt contient l'**API backend** (FastAPI). Le frontend (Next.js) est hébe
 | 💰 **Encaissements** | Paiements partiels ou soldes, calcul du reste dû. |
 | 📒 **Relevé client** | Grand livre par client, exportable en PDF. |
 | 🛒 **Boutique (catalogue client)** | Comptes **client** (rôle `client`, rattachés à une fiche client) : consultation des pièces publiées avec prix HT/TTC, stock et délai de livraison, panier, commande avec réservation du stock, suivi et annulation. Côté admin (`/catalogue-orders`) : confirmation → expédition → livraison, annulation (stock rendu) et conversion en vente. |
-| 🏷️ **Tarifs** | Grille de prix par fournisseur, article, marque et modèle de véhicule. Comparaison de tous les articles en Excel (`GET /tariffs/comparison/export`) : une colonne par fournisseur, meilleur prix et écart. |
+| 🏷️ **Tarifs** | Grille de prix par fournisseur, article, marque et modèle de véhicule. Un article monte sur un ou plusieurs modèles, de marques différentes, ou sur tous (universel). Comparaison de tous les articles en Excel (`GET /tariffs/comparison/export`) : une colonne par fournisseur, meilleur prix et écart. |
 
 ### Visite sans compte
 - Pièces, filtres, avis, vidéos, statuts et points de retrait se lisent sans jeton (`ShopVisitor`), au prix public

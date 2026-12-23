@@ -23,9 +23,9 @@ _best_fill = PatternFill("solid", fgColor="DCFCE7")
 
 _MONEY = "#,##0"
 _HEADER_ROW = 5
-_FIXED = [("Référence", 14), ("Désignation", 34), ("Véhicule", 24)]
+_FIXED = [("Référence", 14), ("Désignation", 34), ("Véhicules", 34)]
 _SUMMARY = [("Meilleur prix", 15), ("Moins cher chez", 26), ("Écart", 13), ("Écart %", 10)]
-_DETAIL = [("Référence", 14), ("Désignation", 34), ("Véhicule", 24), ("Fournisseur", 26),
+_DETAIL = [("Référence", 14), ("Désignation", 34), ("Véhicules", 34), ("Fournisseur", 26),
            ("Dernier prix", 15), ("Date du prix", 14), ("Note", 34)]
 
 

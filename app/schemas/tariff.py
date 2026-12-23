@@ -62,14 +62,15 @@ class TariffSupplierRead(BaseModel):
 class TariffArticleCreate(BaseModel):
     reference: str | None = Field(default=None, max_length=100)
     designation: str = Field(min_length=1, max_length=255)
-    model_id: uuid.UUID                     # ← obligatoire
+    # Obligatoire, pour que « universel » (liste vide) soit un choix et jamais un oubli.
+    model_ids: list[uuid.UUID] = Field(max_length=500)
     notes: str | None = None
 
 
 class TariffArticleUpdate(BaseModel):
     reference: str | None = Field(default=None, max_length=100)
     designation: str | None = Field(default=None, min_length=1, max_length=255)
-    model_id: uuid.UUID | None = None
+    model_ids: list[uuid.UUID] | None = Field(default=None, max_length=500)
     notes: str | None = None
 
 
@@ -77,9 +78,9 @@ class TariffArticleRead(BaseModel):
     id: uuid.UUID
     reference: str | None
     designation: str
-    model_id: uuid.UUID
-    brand_name: str                         # ← pour l'affichage
-    model_name: str  
+    is_universal: bool
+    models: list[TariffModelRead]
+    vehicle: str                 # libellé : « Suzuki Dzire, Swift · Toyota Yaris » ou « Universel »
     notes: str | None
     supplier_count: int          # combien de fournisseurs ont un prix
     best_price: Decimal | None   # le moins cher parmi les derniers prix
@@ -119,6 +120,7 @@ class ArticlePricesView(BaseModel):
     article_id: uuid.UUID
     designation: str
     reference: str | None
+    vehicle: str
     suppliers: list[SupplierPriceRow]  # triés du moins cher au plus cher
 
 

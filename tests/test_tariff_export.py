@@ -25,7 +25,7 @@ def _row(ws, r):
 
 def test_one_row_per_article_with_best_price_and_gap():
     ws = _load([_article("ART-1", "Filtre", {1: _price("3000"), 2: _price("2500")})])["Comparaison"]
-    assert _row(ws, 5) == ["Référence", "Désignation", "Véhicule", "Alpha", "Beta",
+    assert _row(ws, 5) == ["Référence", "Désignation", "Véhicules", "Alpha", "Beta",
                            "Meilleur prix", "Moins cher chez", "Écart", "Écart %"]
     assert _row(ws, 6) == ["ART-1", "Filtre", "Toyota Yaris", 3000, 2500, 2500, "Beta", 500, 0.2]
     assert ws["E6"].font.bold and not ws["D6"].font.bold
@@ -54,3 +54,13 @@ def test_detail_is_sorted_by_price_and_typed_formulas_stay_text():
 
 def test_empty_catalogue_still_opens():
     assert _load([], suppliers=()).sheetnames == ["Comparaison", "Détail des prix"]
+
+
+def test_vehicle_label_groups_by_brand_and_names_universal_parts():
+    from app.models.tariff import TariffBrand, TariffModel
+    from app.services.tariff import vehicle_label
+
+    toyota, suzuki = TariffBrand(name="Toyota"), TariffBrand(name="Suzuki")
+    models = [TariffModel(name=n, brand=b) for n, b in (("Yaris", toyota), ("Dzire", suzuki), ("Corolla", toyota))]
+    assert vehicle_label(models) == "Suzuki Dzire · Toyota Corolla, Yaris"
+    assert vehicle_label([]) == "Universel"

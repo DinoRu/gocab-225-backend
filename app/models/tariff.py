@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base, UUIDMixin, TimestampMixin
+from app.models.associations import tariff_article_models
 
 
 class TariffBrand(Base, UUIDMixin, TimestampMixin):
@@ -53,12 +54,9 @@ class TariffArticle(Base, UUIDMixin, TimestampMixin):
 
     reference: Mapped[str] = mapped_column(String(100), nullable=False)
     designation: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
-    model_id: Mapped[uuid.UUID] = mapped_column(
-        PGUUID(as_uuid=True), ForeignKey("tariff_models.id", ondelete="RESTRICT"),
-        nullable=False, index=True,
-    )
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
-    model: Mapped["TariffModel"] = relationship(lazy="selectin")
+    # Aucun modèle = pièce universelle (huile de frein…), comme les pièces de l'inventaire.
+    models: Mapped[list["TariffModel"]] = relationship(secondary=tariff_article_models, lazy="selectin")
 
 
 class TariffPrice(Base, UUIDMixin):
