@@ -15,11 +15,15 @@ from app.api.router.router import api_router
 async def lifespan(_app: FastAPI):
     # Échéances automatiques des commandes (paiement non reçu, retrait non effectué).
     from app.services.pickup_flow import sweeper_loop
-    task = asyncio.create_task(sweeper_loop())
+    # Pièces suivies par les clients : retour en stock, baisse de prix.
+    from app.services.watch import watch_loop
+    tasks = [asyncio.create_task(sweeper_loop()), asyncio.create_task(watch_loop())]
     yield
-    task.cancel()
-    with suppress(asyncio.CancelledError):
-        await task
+    for task in tasks:
+        task.cancel()
+    for task in tasks:
+        with suppress(asyncio.CancelledError):
+            await task
 
 
 def create_app() -> FastAPI:

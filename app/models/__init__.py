@@ -98,3 +98,4 @@ from app.models.vin import VinObservation, VinPattern
 from app.models.search_synonym import SearchSynonym
 from app.models.shop_status import ShopStatus, ShopStatusEvent
 from app.models.shop_video import ShopVideo, ShopVideoEvent
+from app.models.watch import Favorite, StockAlert

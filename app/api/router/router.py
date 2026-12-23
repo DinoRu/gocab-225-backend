@@ -33,6 +33,7 @@ from app.api.v1 import (
     search_synonyms,
     shop_statuses,
     shop_videos,
+    watch,
 )
 
 api_router = APIRouter()
@@ -72,3 +73,5 @@ api_router.include_router(shop_statuses.router)
 api_router.include_router(shop_statuses.shop_router)
 api_router.include_router(shop_videos.router)
 api_router.include_router(shop_videos.shop_router)
+api_router.include_router(watch.router)
+api_router.include_router(watch.admin_router)
