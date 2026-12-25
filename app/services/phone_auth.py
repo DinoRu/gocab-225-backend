@@ -72,7 +72,7 @@ def _code_hash(phone: str, code: str) -> str:
 # --- Envoi du code ---------------------------------------------------------------------------
 
 
-# Fournisseurs : voir app/services/otp_senders.py (Infobip en production, console en DEBUG).
+# Fournisseurs : voir app/services/otp_senders.py (Orange ou Infobip en production, console en DEBUG).
 
 
 # Limite par adresse IP (mémoire du processus, comme l'inscription).

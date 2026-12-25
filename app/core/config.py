@@ -55,9 +55,13 @@ class Settings(BaseSettings):
 
     # Délais automatiques des commandes boutique.
     # --- Connexion par téléphone (code à usage unique) ---
-    # OTP_PROVIDER : "infobip" en production (SMS + WhatsApp) ; "console" ne fonctionne qu'avec
+    # OTP_PROVIDER : "orange" (SMS) ou "infobip" (SMS + WhatsApp) en production ; "console" ne fonctionne qu'avec
     # DEBUG=true (le code est écrit dans les journaux et renvoyé à l'application).
     OTP_PROVIDER: str = "console"
+    # Orange SMS Côte d'Ivoire (developer.orange.com → My apps)
+    ORANGE_SMS_CLIENT_ID: str | None = None
+    ORANGE_SMS_CLIENT_SECRET: str | None = None
+    ORANGE_SMS_SENDER: str | None = None         # « Kickas » une fois validé par Orange ; vide = nom par défaut du compte
     INFOBIP_BASE_URL: str | None = None          # URL propre au compte, ex. https://xxxxx.api.infobip.com
     INFOBIP_API_KEY: str | None = None
     INFOBIP_SMS_SENDER: str = "Kickas"         # expéditeur SMS enregistré auprès d'Infobip

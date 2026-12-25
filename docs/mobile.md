@@ -52,6 +52,17 @@ Code de 6 chiffres valable 5 min, 5 essais, un nouvel envoi après 45 s, 5 envoi
 `403` (compte non client, désactivé, ou jeton d'inscription expiré), `502` (le fournisseur n'a pas
 accepté le message : rien n'est enregistré, le client peut réessayer tout de suite ou changer de canal).
 
+**Mise en service Orange SMS** (`OTP_PROVIDER=orange`, choix de Kickas ; SMS seulement, vers tous les
+opérateurs ivoiriens) :
+
+1. Sur developer.orange.com : créer une application, y ajouter l'API « SMS Côte d'Ivoire », puis copier
+   le Client ID et le Client secret dans `.env` → `ORANGE_SMS_CLIENT_ID`, `ORANGE_SMS_CLIENT_SECRET`.
+2. « Request SN » : demander l'expéditeur **Kickas** (5 jours ouvrés, 15 pour MTN). Remplir
+   `ORANGE_SMS_SENDER` **après** la confirmation d'Orange : un nom non validé est refusé (erreur 400).
+3. Acheter un forfait SMS. Il est daté : vide ou expiré, plus personne ne peut se connecter.
+4. `python -m scripts.orange_sms` affiche les SMS restants ;
+   `python -m scripts.orange_sms +2250700000000` envoie un code d'essai (1 SMS du forfait).
+
 **Mise en service Infobip** (`OTP_PROVIDER=infobip`, voir `.env.example`) :
 
 1. Compte Infobip : relever l'URL propre au compte (`xxxxx.api.infobip.com`) → `INFOBIP_BASE_URL`,
